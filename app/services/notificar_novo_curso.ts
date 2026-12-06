@@ -4,9 +4,13 @@ import logger from '@adonisjs/core/services/logger'
 import User from '#models/user'
 import type Course from '#models/course'
 import AvisoNovoCurso from '#mails/aviso_novo_curso'
+import { DateTime } from 'luxon'
 
-export async function notificarNovoCurso(autor: User, curso: Course) {
+export async function notificarNovoCurso(autor: User, curso: Course, ocorridoEm: string) {
   if (curso.userId !== autor.id) throw new Error('O curso não pertence ao autor informado.')
+  const instante = DateTime.fromISO(ocorridoEm, { setZone: true }).toUTC()
+  if (!instante.isValid) throw new Error('Instante do evento inválido.')
+  const limiteInscricao = instante.toSQL({ includeOffset: false })!
 
   // A consulta externa por usuário evita duplicar quem possui várias inscrições.
   const alunos = await User.query()
@@ -15,7 +19,8 @@ export async function notificarNovoCurso(autor: User, curso: Course) {
     .whereIn('id', db.from('enrollments')
       .join('courses', 'courses.id', 'enrollments.course_id')
       .where('courses.user_id', autor.id)
-      .whereNot('courses.id', curso.id)
+      .where('courses.id', '<', curso.id)
+      .where('enrollments.created_at', '<=', limiteInscricao)
       .select('enrollments.user_id'))
 
   let enviados = 0

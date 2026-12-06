@@ -11,7 +11,7 @@
     "start": "node bin/server.js",
     "build": "node ace build",
     "dev": "node ace serve --hmr",
-    "test": "node ace test",
+    "worker:avisos": "node ace cursos:consumir-avisos",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit"
@@ -65,6 +65,7 @@
     "@adonisjs/core": "^7.5.2",
     "@adonisjs/lucid": "^22.4.2",
     "@adonisjs/mail": "^10.4.1",
+    "@adonisjs/redis": "^11.0.0",
     "@adonisjs/session": "^8.1.0",
     "@adonisjs/shield": "^9.0.0",
     "@adonisjs/static": "^2.0.1",

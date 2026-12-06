@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { unlink } from 'node:fs/promises'
 import app from '@adonisjs/core/services/app'
 import { criarCursoValidator } from '#validators/curso'
-import { notificarNovoCurso } from '#services/notificar_novo_curso'
+import { publicarCursoCriado } from '#services/publicar_curso_criado'
 import logger from '@adonisjs/core/services/logger'
 
 export default class CursosController {
@@ -62,11 +62,11 @@ export default class CursosController {
     }
 
     try {
-      await notificarNovoCurso(usuario, curso)
+      await publicarCursoCriado(curso)
     } catch (erro) {
-      // Falhas nas notificações não desfazem o curso nem removem sua capa.
+      // Falhas no Redis não desfazem o curso nem removem sua capa.
       logger.error({ err: erro, cursoId: curso.id },
-        'O curso foi criado, mas não foi possível preparar as notificações.')
+        'O curso foi criado, mas não foi possível publicar seu evento no Redis.')
     }
 
     return response.redirect().toRoute('meusCursos')
