@@ -51,8 +51,10 @@ export class EnrollmentSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'isAdmin', 'password', 'updatedAt'] as const
+  static $columns = ['caminhoFoto', 'createdAt', 'email', 'fullName', 'id', 'isAdmin', 'password', 'updatedAt'] as const
   $columns = UserSchema.$columns
+  @column()
+  declare caminhoFoto: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

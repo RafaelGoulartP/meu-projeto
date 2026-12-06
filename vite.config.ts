@@ -10,7 +10,7 @@ export default defineConfig({
        * Entrypoints of your application. Each entrypoint will
        * result in a separate bundle.
        */
-      entryPoints: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/login.css', 'resources/css/signup.css', 'resources/css/tailwind.css'],
+      entryPoints: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/foto_perfil.js', 'resources/js/remover_video.js', 'resources/css/login.css', 'resources/css/signup.css', 'resources/css/tailwind.css'],
 
       /**
        * Paths to watch and reload the browser on file change

@@ -6,6 +6,7 @@ import CursosController from '#controllers/cursos_controller'
 import Course from '#models/course'
 import User from '#models/user'
 import Video from '#models/video'
+import { randomUUID } from 'node:crypto'
 
 test.group('Consulta de vídeos', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
@@ -48,7 +49,7 @@ test.group('Consulta de vídeos', (group) => {
     const curso = await Course.create({ name: 'Curso com vídeos', userId: usuario.id })
     const video = await Video.create({
       name: 'Aula de exemplo', courseId: curso.id, userId: usuario.id,
-      descricao: 'Descrição da aula.', caminhoVideo: '/videos/cursos/demonstracao.mp4',
+      descricao: 'Descrição da aula.', caminhoVideo: `/videos/cursos/${randomUUID()}.mp4`,
     })
     const contexto = {
       auth: { getUserOrFail: () => usuario }, params: { cursoId: curso.id, id: video.id },
@@ -61,7 +62,8 @@ test.group('Consulta de vídeos', (group) => {
           assert.equal(dados.video.descricao, video.descricao)
           assert.equal(dados.video.caminhoVideo, video.caminhoVideo)
           assert.isUndefined(dados.video.userId)
-          assert.isUndefined(dados.video.likes)
+          assert.equal(dados.video.likes, 0)
+          assert.equal(dados.video.views, 1)
           return 'ok'
         },
       },

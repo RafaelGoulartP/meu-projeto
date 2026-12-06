@@ -1,0 +1,18 @@
+@layouts.painel()
+    <section class="w-full max-w-3xl mx-auto pb-12" aria-labelledby="titulo-perfil">
+        <h2 id="titulo-perfil" class="text-3xl font-semibold tracking-tight text-slate-900">Meu perfil</h2>
+        @if(flashMessages.has('success'))
+            <p role="status" class="mt-6 rounded-xl bg-[#e5edda] p-4 text-sm text-[#354b26]">{{ flashMessages.get('success') }}</p>
+        @end
+        <div class="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+            <div class="flex flex-wrap items-center gap-5">
+                @!avatar({ src: usuario.caminhoFoto, initials: usuario.initials, alt: 'Foto de perfil de ' + (usuario.fullName || usuario.email), class: 'flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[#e5edda] object-cover text-2xl font-semibold text-[#526e38]' })
+                <div class="min-w-0">
+                    <h3 class="break-words text-xl font-semibold text-slate-900">{{ usuario.fullName || 'Nome não informado' }}</h3>
+                    <p class="mt-2 break-all text-sm text-slate-600">{{ usuario.email }}</p>
+                </div>
+            </div>
+            <a href="/perfil/editar" class="mt-8 inline-flex rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-700">Editar perfil</a>
+        </div>
+    </section>
+@end

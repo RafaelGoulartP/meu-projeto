@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{{ $props.get('title') }} · Back Office · Meu Curso</title>
+    <link rel="stylesheet" href="/css/admin.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div class="admin-layout">
+      <aside class="sidebar" aria-label="Barra lateral">
+        <a class="brand" href="/admin" aria-label="Meu Curso, início do back office">
+          <span class="brand-mark" aria-hidden="true">m.</span>
+          <span>Meu Curso<small>BACK OFFICE</small></span>
+        </a>
+        <div class="sidebar-section">
+          <p class="nav-label">GERENCIAR</p>
+          <nav aria-label="Navegação administrativa">
+            <a class="nav-item {{ request.url() === '/admin/usuarios' ? 'nav-item-active' : '' }}" href="/admin/usuarios" aria-current="{{ request.url() === '/admin/usuarios' ? 'page' : 'false' }}">
+              <span class="nav-symbol" aria-hidden="true">◉</span> Usuários
+              @if($props.get('totalUsers') !== undefined)
+                <span class="nav-count">{{ $props.get('totalUsers') }}</span>
+              @end
+            </a>
+            <a class="nav-item {{ request.url() === '/admin/videos' ? 'nav-item-active' : '' }}" href="/admin/videos" aria-current="{{ request.url() === '/admin/videos' ? 'page' : 'false' }}">
+              <span class="nav-symbol" aria-hidden="true">▷</span> Vídeos
+            </a>
+          </nav>
+        </div>
+        <div class="sidebar-bottom">
+          <a class="back-link" href="/dashboard"><span aria-hidden="true">↗</span> Ir para a plataforma</a>
+          <div class="admin-profile">
+            <span class="profile-avatar" aria-hidden="true">AD</span>
+            <div><strong>Área administrativa</strong><small>Acesso restrito</small></div>
+            <span class="online-dot" aria-hidden="true"></span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <p class="breadcrumb">Back office <span aria-hidden="true">/</span> <strong>{{ $props.get('title') }}</strong></p>
+          <span class="access-label"><span aria-hidden="true">●</span> Administrador</span>
+        </header>
+        <main id="conteudo" class="content">
+          {{{ await $slots.main() }}}
+          <footer class="page-footer"><p>Meu Curso <span aria-hidden="true">/</span> Back Office</p><p>Gestão da plataforma.</p></footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

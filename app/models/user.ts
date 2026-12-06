@@ -15,10 +15,10 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
    * otherwise returns the first two characters of the email username.
    */
   get initials() {
-    const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
-    if (first && last) {
-      return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
-    }
-    return `${first.slice(0, 2)}`.toUpperCase()
+    const partes = (this.fullName?.trim() || this.email).split(/\s+/)
+    const primeira = partes[0]
+    return (partes.length > 1
+      ? primeira.charAt(0) + partes[partes.length - 1].charAt(0)
+      : primeira.slice(0, 2)).toUpperCase()
   }
 }

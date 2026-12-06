@@ -15,6 +15,9 @@
             <nav aria-label="Menu Principal">
                 <ul class="flex text-center flex-col gap-6">
                     <li>
+                        <a href="/perfil" class="flex items-center font-semibold h-11 px-3.5 rounded-xl text-white hover:bg-zinc-800 {{ request.url().startsWith('/perfil') ? 'bg-zinc-800' : '' }}">Meu perfil</a>
+                    </li>
+                    <li>
                         <a href="/dashboard" class="flex items-center font-semibold h-11 px-3.5 rounded-xl text-white hover:bg-zinc-800 {{ request.url() === '/dashboard' || request.url().startsWith('/explorar/') ? 'bg-zinc-800' : '' }}">Inscrições</a>
                     </li>
 
@@ -32,9 +35,12 @@
         <main class="min-w-0 flex-1 flex bg-[#f4f2ee] pt-10 flex-col gap-9 px-5 md:px-8 xl:px-12">
             <section class="flex md:flex-row  md:justify-between  md:items-center  ">
                 
-                <div class="min-w-8">
+                <div class="flex min-w-0 items-center gap-4">
+                    @!avatar({ src: auth.user.caminhoFoto, initials: auth.user.initials, alt: 'Sua foto de perfil', class: 'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e5edda] object-cover font-semibold text-[#526e38]' })
+                    <div>
                     <h1 class="font-semibold text-2xl text-slate-800"> Olá {{auth.user.fullName || 'teste'}}</h1>
                     <p class="hidden sm:block font-semibold text-slate-600">Bora continuar aprendendo hoje?</p>
+                    </div>
                 </div>
                 
 

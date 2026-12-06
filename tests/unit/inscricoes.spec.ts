@@ -32,6 +32,7 @@ function contextoInscricao(aluno: User, cursoId: number) {
 function renderizar(template: string, dados: Record<string, unknown>, aluno: User, url: string) {
   return edge.createRenderer().share({
     auth: { user: aluno }, request: { url: () => url }, csrfField: () => '',
+    flashMessages: { has: () => false },
   }).render(template, dados)
 }
 

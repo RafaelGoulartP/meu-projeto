@@ -4,6 +4,10 @@
             <span aria-hidden="true">←</span> {{ responsavel ? 'Voltar para meus cursos' : 'Voltar para inscrições' }}
         </a>
 
+        @if(flashMessages.has('success'))
+            <p role="status" class="mt-6 rounded-xl bg-[#e5edda] p-4 text-sm text-[#354b26]">{{ flashMessages.get('success') }}</p>
+        @end
+
         <article class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="grid lg:grid-cols-2">
                 <div class="bg-zinc-900">
@@ -51,11 +55,11 @@
 
             <ol class="divide-y divide-slate-100">
                 @each(video in curso.videos)
-                    <li>
+                    <li class="flex flex-col sm:flex-row sm:items-center">
                         @if(podeAssistir)
-                            <a href="/cursos/{{ curso.id }}/videos/{{ video.id }}" class="flex items-center gap-4 p-6 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:px-8">
+                            <a href="/cursos/{{ curso.id }}/videos/{{ video.id }}" class="flex min-w-0 flex-1 items-center gap-4 p-6 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:px-8">
                         @else
-                            <div class="flex items-center gap-4 p-6 md:px-8">
+                            <div class="flex min-w-0 flex-1 items-center gap-4 p-6 md:px-8">
                         @end
                             <span class="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-[#e5edda] text-xl text-[#526e38]" aria-hidden="true">▷</span>
                             <div class="min-w-0 flex-1">
@@ -68,6 +72,12 @@
                         @else
                             </div>
                         @end
+                        @if(responsavel)
+                            <form method="POST" action="/cursos/{{ curso.id }}/videos/{{ video.id }}?_method=DELETE" data-remover-video data-nome-video="{{ video.name }}" class="shrink-0 px-6 pb-6 sm:py-4 md:px-8">
+                                {{ csrfField() }}
+                                <button type="submit" aria-label="Remover vídeo {{ video.name }}" class="cursor-pointer rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">Remover vídeo</button>
+                            </form>
+                        @end
                     </li>
                 @else
                     <li class="p-6 text-sm text-slate-500 md:px-8">Este curso ainda não possui vídeos.</li>
@@ -75,4 +85,7 @@
             </ol>
         </section>
     </section>
+    @if(responsavel)
+        @vite(['resources/js/remover_video.js'])
+    @end
 @end

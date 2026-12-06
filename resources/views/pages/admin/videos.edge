@@ -1,0 +1,75 @@
+@layouts.admin({ title: 'Vídeos' })
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">GESTÃO DA PLATAFORMA</p>
+            <h1>Vídeos<span>.</span></h1>
+            <p class="page-description">Consulte os vídeos dos cursos da plataforma e busque pelo nome.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="/admin/videos" class="admin-search">
+        <label for="busca">Nome do vídeo</label>
+        <div class="admin-search-controls">
+            <input id="busca" name="busca" type="search" value="{{ busca }}" maxlength="100" placeholder="Ex.: Introdução ao HTML">
+            <button type="submit">Buscar</button>
+            @if(busca)
+                <a href="/admin/videos">Limpar busca</a>
+            @end
+        </div>
+    </form>
+
+    <section class="users-panel" aria-labelledby="videos-title">
+        <div class="panel-heading">
+            <div class="panel-title">
+                <h2 id="videos-title">{{ busca ? 'Resultados da busca' : 'Todos os vídeos' }}</h2>
+                <span class="total-pill">{{ videos.total }} vídeo(s)</span>
+            </div>
+            <p>{{ busca ? 'Resultados para “' + busca + '”' : 'Vídeos mais recentes primeiro' }}</p>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Lista de vídeos; role horizontalmente em telas pequenas" tabindex="0">
+            <table>
+                <caption class="sr-only">Vídeos cadastrados na plataforma</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Vídeo</th>
+                        <th scope="col">Curso</th>
+                        <th scope="col" class="id-column">ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @each(video in videos.all())
+                        <tr>
+                            <th scope="row" class="video-description">
+                                <span class="user-name">{{ video.name }}</span>
+                                <span class="user-email">{{ video.descricao || 'Sem descrição.' }}</span>
+                            </th>
+                            <td>{{ video.curso.name }}</td>
+                            <td class="id-column">#{{ video.id }}</td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td colspan="3">{{ videos.total > 0 ? 'Não há vídeos nesta página.' : (busca ? 'Nenhum vídeo encontrado. Tente outro nome.' : 'Nenhum vídeo cadastrado.') }}</td>
+                        </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+        <div class="panel-footer">
+            <p>Total de vídeos: <strong>{{ videos.total }}</strong></p>
+            @if(videos.hasPages || videos.currentPage > 1)
+                <nav class="admin-pagination" aria-label="Paginação dos vídeos">
+                    @if(videos.getPreviousPageUrl())
+                        <a href="{{ videos.getPreviousPageUrl() }}" rel="prev">Anterior</a>
+                    @end
+                    <span>Página {{ videos.currentPage }} de {{ videos.lastPage }}</span>
+                    @if(videos.getNextPageUrl())
+                        <a href="{{ videos.getNextPageUrl() }}" rel="next">Próxima</a>
+                    @end
+                    @if(videos.currentPage > videos.lastPage)
+                        <a href="{{ videos.getUrl(1) }}">Voltar à primeira página</a>
+                    @end
+                </nav>
+            @end
+        </div>
+    </section>
+@end

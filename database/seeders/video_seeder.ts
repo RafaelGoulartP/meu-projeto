@@ -3,7 +3,7 @@ import { access } from 'node:fs/promises'
 import app from '@adonisjs/core/services/app'
 import Course from '#models/course'
 import User from '#models/user'
-import Video from '#models/video'
+import { salvarVideoExemplo } from '#database/helpers/video_exemplo'
 
 export default class extends BaseSeeder {
   async run() {
@@ -27,12 +27,11 @@ export default class extends BaseSeeder {
 
     for (const curso of cursos) {
       for (const exemplo of exemplos) {
-        await Video.updateOrCreate(
+        await salvarVideoExemplo(
           { courseId: curso.id, name: exemplo.name },
           {
             userId: administrador.id,
             descricao: `${exemplo.descricao} Curso: ${curso.name}. Vídeo demonstrativo de exemplo, sem conteúdo didático.`,
-            caminhoVideo: '/videos/cursos/demonstracao.mp4',
           }
         )
       }

@@ -3,6 +3,7 @@ import Course from '#models/course'
 import Video from '#models/video'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
+import logger from '@adonisjs/core/services/logger'
 import { randomUUID } from 'node:crypto'
 import { unlink } from 'node:fs/promises'
 import { criarVideoValidator } from '#validators/video'
@@ -112,5 +113,35 @@ export default class VideosController {
     })
 
     return response.redirect().back()
+  }
+  async remover({ auth, params, response, session }: HttpContext) {
+    const usuario = auth.getUserOrFail()
+
+    const curso = await Course.query()
+      .where('id', params.cursoId)
+      .where('user_id', usuario.id)
+      .firstOrFail()
+
+    const video = await curso.related('videos').query()
+      .where('id', params.id)
+      .firstOrFail()
+
+    const caminho = video.caminhoVideo
+    await video.delete()
+
+    if (caminho && /^\/videos\/cursos\/[a-f0-9-]+\.(mp4|webm)$/.test(caminho)) {
+      try {
+        await unlink(app.publicPath(caminho.slice(1)))
+      } catch (erro) {
+        if ((erro as NodeJS.ErrnoException).code !== 'ENOENT') {
+          logger.warn({ err: erro, videoId: video.id }, 'Não foi possível excluir o arquivo do vídeo removido.')
+        }
+      }
+    } else if (caminho) {
+      logger.warn({ videoId: video.id }, 'Arquivo de vídeo fora do padrão de uploads; exclusão física ignorada.')
+    }
+
+    session.flash('success', 'Vídeo removido.')
+    return response.redirect().toRoute('cursos.detalhar', { id: curso.id })
   }
 }

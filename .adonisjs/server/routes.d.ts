@@ -9,6 +9,11 @@ export type ScannedRoutes = {
     'session.create': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'perfil.index': { paramsTuple?: []; params?: {} }
+    'perfil.editar': { paramsTuple?: []; params?: {} }
+    'perfil.nome.salvar': { paramsTuple?: []; params?: {} }
+    'perfil.foto.salvar': { paramsTuple?: []; params?: {} }
+    'perfil.foto.remover': { paramsTuple?: []; params?: {} }
     'inscricoes.detalhar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'inscricoes.salvar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
@@ -23,11 +28,16 @@ export type ScannedRoutes = {
     'admin.index': { paramsTuple?: []; params?: {} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
+    'admin.videos.index': { paramsTuple?: []; params?: {} }
+    'videos.remover': { paramsTuple: [ParamValue,ParamValue]; params: {'cursoId': ParamValue,'id': ParamValue} }
+
   }
   GET: {
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'perfil.index': { paramsTuple?: []; params?: {} }
+    'perfil.editar': { paramsTuple?: []; params?: {} }
     'inscricoes.detalhar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'meusCursos': { paramsTuple?: []; params?: {} }
     'cursos.criar': { paramsTuple?: []; params?: {} }
@@ -37,11 +47,15 @@ export type ScannedRoutes = {
     'admin.index': { paramsTuple?: []; params?: {} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
+    'admin.videos.index': { paramsTuple?: []; params?: {} }
+
   }
   HEAD: {
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'perfil.index': { paramsTuple?: []; params?: {} }
+    'perfil.editar': { paramsTuple?: []; params?: {} }
     'inscricoes.detalhar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'meusCursos': { paramsTuple?: []; params?: {} }
     'cursos.criar': { paramsTuple?: []; params?: {} }
@@ -51,15 +65,23 @@ export type ScannedRoutes = {
     'admin.index': { paramsTuple?: []; params?: {} }
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
+    'admin.videos.index': { paramsTuple?: []; params?: {} }
+
   }
   POST: {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
+    'perfil.nome.salvar': { paramsTuple?: []; params?: {} }
+    'perfil.foto.salvar': { paramsTuple?: []; params?: {} }
+    'perfil.foto.remover': { paramsTuple?: []; params?: {} }
     'inscricoes.salvar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'videos.salvar': { paramsTuple: [ParamValue]; params: {'cursoId': ParamValue} }
     'videos.curtir': { paramsTuple: [ParamValue,ParamValue]; params: {'cursoId': ParamValue,'id': ParamValue} }
     'cursos.salvar': { paramsTuple?: []; params?: {} }
+  }
+  DELETE: {
+    'videos.remover': { paramsTuple: [ParamValue,ParamValue]; params: {'cursoId': ParamValue,'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

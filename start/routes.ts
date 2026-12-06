@@ -11,6 +11,11 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
+router
+  .get('/', ({ auth, response }) => {
+    return response.redirect().toRoute(auth.isAuthenticated ? 'dashboard' : 'session.create')
+  })
+  .as('home')
 
 
 router
@@ -26,6 +31,11 @@ router
 router
   .group(() => {
     router.get('/dashboard', [controllers.Inscricoes, 'index']).as('dashboard')
+    router.get('/perfil', [controllers.Perfil, 'index']).as('perfil.index')
+    router.get('/perfil/editar', [controllers.Perfil, 'editar']).as('perfil.editar')
+    router.post('/perfil/nome', [controllers.Perfil, 'atualizarNome']).as('perfil.nome.salvar')
+    router.post('/perfil/foto', [controllers.Perfil, 'salvarFoto']).as('perfil.foto.salvar')
+    router.post('/perfil/foto/remover', [controllers.Perfil, 'removerFoto']).as('perfil.foto.remover')
     router.get('/explorar/cursos/:cursoId', [controllers.Inscricoes, 'detalhar']).as('inscricoes.detalhar')
     router.post('/cursos/:cursoId/inscricoes', [controllers.Inscricoes, 'store']).as('inscricoes.salvar')
     router.post('logout', [controllers.Session, 'destroy'])
@@ -59,15 +69,14 @@ router
     router
       .get('/usuarios', [controllers.AdminUsers, 'index'])
       .as('users.index')
+
+    router.get('/videos', [controllers.AdminVideos, 'index']).as('videos.index')
   })
   .prefix('/admin')
   .as('admin')
   .use([middleware.auth(), middleware.admin()])
 
-  router
-    .get('/',({auth, response}) => {
-      return auth.isAuthenticated
-      ? response.redirect().toRoute('dashboard')
-      :response.redirect('/login')
-    })
-    .as('home')
+router
+  .delete('/cursos/:cursoId/videos/:id', [controllers.Videos, 'remover'])
+  .as('videos.remover')
+  .use(middleware.auth())
