@@ -3,18 +3,19 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import { randomUUID } from 'node:crypto'
-import { readFile, rm } from 'node:fs/promises'
+import { readFile, rm, copyFile, mkdir } from 'node:fs/promises'
 import User from '#models/user'
 import Course from '#models/course'
 import Video from '#models/video'
 import { salvarVideoExemplo } from '#database/helpers/video_exemplo'
+import { caminhoArquivoVideo, videoExemplo } from '#services/arquivos_video'
 import SepararArquivos from '../../database/migrations/1796500000001_tornar_caminho_video_unico.js'
 
 test.group('Arquivo exclusivo por vídeo', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
   test('banco impede caminhos repetidos na criação e na atualização', async ({ assert }) => {
-    const caminho = `/videos/cursos/${randomUUID()}.mp4`
+    const caminho = `videos/${randomUUID()}.mp4`
     const primeiro = await Video.create({ name: 'Primeiro vídeo', caminhoVideo: caminho })
     await assert.rejects(() => Video.create({ name: 'Segundo vídeo', caminhoVideo: caminho }))
     const segundo = await Video.create({ name: 'Segundo vídeo' })
@@ -37,10 +38,10 @@ test.group('Arquivo exclusivo por vídeo', (group) => {
       })
       caminhos.push(segundo.caminhoVideo!)
       assert.notEqual(primeiro.caminhoVideo, segundo.caminhoVideo)
-      const original = await readFile(app.publicPath('videos/cursos/demonstracao.mp4'))
+      const original = await readFile(videoExemplo())
       for (const caminho of caminhos) {
-        assert.match(caminho, /^\/videos\/cursos\/[a-f0-9-]+\.mp4$/)
-        assert.deepEqual(await readFile(app.publicPath(caminho.slice(1))), original)
+        assert.match(caminho, /^videos\/[a-f0-9-]+\.mp4$/)
+        assert.deepEqual(await readFile(caminhoArquivoVideo(caminho)), original)
       }
       const reexecutado = await salvarVideoExemplo({ courseId: curso.id, name: 'Primeira aula' }, {
         userId: usuario.id, descricao: 'Descrição atualizada.',
@@ -49,11 +50,13 @@ test.group('Arquivo exclusivo por vídeo', (group) => {
       assert.equal(reexecutado.caminhoVideo, primeiro.caminhoVideo)
       assert.equal(reexecutado.descricao, 'Descrição atualizada.')
     } finally {
-      await Promise.all(caminhos.map((caminho) => rm(app.publicPath(caminho.slice(1)), { force: true })))
+      await Promise.all(caminhos.map((caminho) => rm(caminhoArquivoVideo(caminho), { force: true })))
     }
   })
 
   test('migration separa registros antigos sem perder o conteúdo dos arquivos', async ({ assert }) => {
+    await mkdir(app.publicPath('videos/cursos'), { recursive: true })
+    await copyFile(videoExemplo(), app.publicPath('videos/cursos/demonstracao.mp4'))
     // A transação do teste restaura o índice original ao terminar.
     await db.connection().schema.alterTable('videos', (table) => {
       table.dropUnique(['caminho_video'], 'videos_caminho_video_unique')
@@ -75,6 +78,7 @@ test.group('Arquivo exclusivo por vídeo', (group) => {
       assert.notEqual(caminhos[0], caminhos[1])
       await assert.rejects(() => Video.create({ name: 'Duplicado', caminhoVideo: caminhos[0] }))
     } finally {
+      await rm(app.publicPath('videos/cursos/demonstracao.mp4'), { force: true })
       await Promise.all(caminhos.map((caminho) => rm(app.publicPath(caminho.slice(1)), { force: true })))
     }
   })

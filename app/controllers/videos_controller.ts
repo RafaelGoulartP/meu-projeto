@@ -1,12 +1,12 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Course from '#models/course'
 import Video from '#models/video'
-import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import logger from '@adonisjs/core/services/logger'
-import { randomUUID } from 'node:crypto'
-import { unlink } from 'node:fs/promises'
 import { criarVideoValidator } from '#validators/video'
+import { abrirArquivoVideo, caminhoArquivoVideo, diretorioVideos, excluirArquivoVideo, novoCaminhoVideo, prepararDiretorioVideos } from '#services/arquivos_video'
+import { interpretarIntervalo } from '#services/intervalo_video'
+import { Readable } from 'node:stream'
 
 export default class VideosController {
   async store({ auth, params, request, response }: HttpContext) {
@@ -18,22 +18,23 @@ export default class VideosController {
       .firstOrFail()
 
     const { nome, descricao, video } = await request.validateUsing(criarVideoValidator)
-    const nomeArquivo = `${randomUUID()}.${video.extname}`
-    const caminhoArquivo = app.publicPath(`videos/cursos/${nomeArquivo}`)
+    const caminho = novoCaminhoVideo(video.extname!)
+    const nomeArquivo = caminho.slice(7)
 
-    await video.move(app.publicPath('videos/cursos'), { name: nomeArquivo, overwrite: false })
+    await prepararDiretorioVideos()
+    await video.move(diretorioVideos(), { name: nomeArquivo, overwrite: false })
 
     let videoCriado
     try {
       videoCriado = await Video.create({
         name: nome,
         descricao,
-        caminhoVideo: `/videos/cursos/${nomeArquivo}`,
+        caminhoVideo: caminho,
         courseId: curso.id,
         userId: usuario.id,
       })
     } catch (erro) {
-      await unlink(caminhoArquivo).catch(() => {})
+      await excluirArquivoVideo(caminho).catch(() => {})
       throw erro
     }
 
@@ -49,6 +50,71 @@ export default class VideosController {
       .firstOrFail()
 
     return view.render('pages/videos/criar', { curso })
+  }
+
+  async stream({ auth, params, request, response }: HttpContext) {
+    const usuario = auth.getUserOrFail()
+    const curso = await Course.acessiveisPara(usuario.id).select('id')
+      .where('id', params.cursoId).firstOrFail()
+    const video = await curso.related('videos').query().select('id', 'caminho_video')
+      .where('id', params.id).firstOrFail()
+
+    if (!video.caminhoVideo) return response.status(404).send('Vídeo não encontrado.')
+    let arquivo
+    try {
+      caminhoArquivoVideo(video.caminhoVideo)
+    } catch {
+      return response.status(404).send('Vídeo não encontrado.')
+    }
+    try {
+      arquivo = await abrirArquivoVideo(video.caminhoVideo)
+    } catch (erro) {
+      if (['ENOENT', 'ENOTDIR', 'ELOOP'].includes((erro as NodeJS.ErrnoException).code!)) {
+        return response.status(404).send('Vídeo não encontrado.')
+      }
+      throw erro
+    }
+
+    let tamanho: number
+    try {
+      const dados = await arquivo.stat()
+      if (!dados.isFile()) {
+        await arquivo.close()
+        return response.status(404).send('Vídeo não encontrado.')
+      }
+      tamanho = dados.size
+    } catch (erro) {
+      await arquivo.close()
+      throw erro
+    }
+
+    response.header('Accept-Ranges', 'bytes')
+    response.header('Cache-Control', 'private, no-store')
+    response.header('Content-Type', video.caminhoVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4')
+
+    // HEAD ignora Range. Sem um validador correspondente, If-Range recebe o arquivo completo.
+    const intervalo = request.method() === 'HEAD' || request.header('if-range')
+      ? 'ignorar'
+      : interpretarIntervalo(request.header('range'), tamanho)
+    if (intervalo === 'insatisfazivel') {
+      await arquivo.close()
+      response.header('Content-Range', `bytes */${tamanho}`)
+      return response.status(416).send('Intervalo não disponível.')
+    }
+
+    const parcial = typeof intervalo === 'object'
+    const inicio = parcial ? intervalo.inicio : 0
+    const fim = parcial ? intervalo.fim : tamanho - 1
+    response.status(parcial ? 206 : 200)
+    response.header('Content-Length', parcial ? fim - inicio + 1 : tamanho)
+    if (parcial) response.header('Content-Range', `bytes ${inicio}-${fim}/${tamanho}`)
+    if (request.method() === 'HEAD' || tamanho === 0) {
+      await arquivo.close()
+      return response.stream(Readable.from([]))
+    }
+
+    // AdonisJS destrói o stream ao terminar a resposta ou ao desconectar o cliente.
+    return response.stream(arquivo.createReadStream({ start: inicio, end: fim, autoClose: true }))
   }
 
   async detalhar({ auth, params, view }: HttpContext) {
@@ -129,16 +195,14 @@ export default class VideosController {
     const caminho = video.caminhoVideo
     await video.delete()
 
-    if (caminho && /^\/videos\/cursos\/[a-f0-9-]+\.(mp4|webm)$/.test(caminho)) {
+    if (caminho) {
       try {
-        await unlink(app.publicPath(caminho.slice(1)))
+        await excluirArquivoVideo(caminho)
       } catch (erro) {
         if ((erro as NodeJS.ErrnoException).code !== 'ENOENT') {
           logger.warn({ err: erro, videoId: video.id }, 'Não foi possível excluir o arquivo do vídeo removido.')
         }
       }
-    } else if (caminho) {
-      logger.warn({ videoId: video.id }, 'Arquivo de vídeo fora do padrão de uploads; exclusão física ignorada.')
     }
 
     session.flash('success', 'Vídeo removido.')

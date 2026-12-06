@@ -2,7 +2,6 @@ import { test } from '@japa/runner'
 import { copyFile, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import app from '@adonisjs/core/services/app'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { MultipartFileFactory } from '@adonisjs/bodyparser/factories'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -11,11 +10,12 @@ import { criarVideoValidator } from '#validators/video'
 import User from '#models/user'
 import Course from '#models/course'
 import Video from '#models/video'
+import { videoExemplo } from '#services/arquivos_video'
 
 async function prepararVideo() {
   const pasta = await mkdtemp(join(tmpdir(), 'upload-video-'))
   const caminho = join(pasta, 'original.mp4')
-  await copyFile(app.publicPath('videos/cursos/demonstracao.mp4'), caminho)
+  await copyFile(videoExemplo(), caminho)
   const video = new MultipartFileFactory().merge({
     fieldName: 'video', clientName: '../../minha-aula.mp4', extname: 'mp4',
     type: 'video', subtype: 'mp4', size: (await stat(caminho)).size,
@@ -53,7 +53,7 @@ test.group('Upload de vídeos', (group) => {
       assert.equal(criado.views, 0)
       assert.equal(criado.likes, 0)
       assert.match(video.fileName!, /^[a-f0-9-]+\.mp4$/)
-      assert.equal(criado.caminhoVideo, `/videos/cursos/${video.fileName}`)
+      assert.equal(criado.caminhoVideo, `videos/${video.fileName}`)
       assert.equal((await readFile(video.filePath!)).length, video.size)
       assert.deepEqual(resposta, {
         rota: 'videos.detalhar', parametros: { cursoId: curso.id, id: criado.id },

@@ -10,6 +10,7 @@ import User from '#models/user'
 import Course from '#models/course'
 import Video from '#models/video'
 import VideosController from '#controllers/videos_controller'
+import { caminhoArquivoVideo, diretorioVideos } from '#services/arquivos_video'
 
 function contexto(usuario: User, cursoId: number, id: number, mensagens: string[] = []) {
   return {
@@ -22,9 +23,9 @@ function contexto(usuario: User, cursoId: number, id: number, mensagens: string[
 async function preparar() {
   const usuario = await User.create({ email: 'remover-dono@example.com', password: 'senha-de-teste' })
   const curso = await Course.create({ name: 'Curso para remover aula', userId: usuario.id })
-  const caminho = `/videos/cursos/${randomUUID()}.mp4`
-  const arquivo = app.publicPath(caminho.slice(1))
-  await mkdir(app.publicPath('videos/cursos'), { recursive: true })
+  const caminho = `videos/${randomUUID()}.mp4`
+  const arquivo = caminhoArquivoVideo(caminho)
+  await mkdir(diretorioVideos(), { recursive: true })
   await writeFile(arquivo, 'arquivo exclusivo do teste de exclusão')
   const video = await Video.create({ name: 'Aula para remover', courseId: curso.id, userId: usuario.id, caminhoVideo: caminho })
   return { usuario, curso, video, arquivo }

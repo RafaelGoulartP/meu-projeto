@@ -1,13 +1,13 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { access } from 'node:fs/promises'
-import app from '@adonisjs/core/services/app'
+import { videoExemplo } from '#services/arquivos_video'
 import Course from '#models/course'
 import User from '#models/user'
 import { salvarVideoExemplo } from '#database/helpers/video_exemplo'
 
 export default class extends BaseSeeder {
   async run() {
-    await access(app.publicPath('videos/cursos/demonstracao.mp4'))
+    await access(videoExemplo())
 
     const administrador = await User.query().where('is_admin', true).orderBy('id', 'asc').firstOrFail()
     const cursos = await Course.query()

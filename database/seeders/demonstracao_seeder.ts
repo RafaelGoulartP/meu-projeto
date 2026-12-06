@@ -4,12 +4,12 @@ import app from '@adonisjs/core/services/app'
 import User from '#models/user'
 import Course from '#models/course'
 import { salvarVideoExemplo } from '#database/helpers/video_exemplo'
+import { videoExemplo } from '#services/arquivos_video'
 
 export default class DemonstracaoSeeder extends BaseSeeder {
   static environment = ['development', 'test']
 
   async run() {
-    const caminhoVideo = '/videos/cursos/demonstracao.mp4'
     const senha = 'Aprender123!'
     const criadores = [
       {
@@ -41,7 +41,7 @@ export default class DemonstracaoSeeder extends BaseSeeder {
     ]
 
     await Promise.all([
-      access(app.publicPath(caminhoVideo.slice(1))),
+      access(videoExemplo()),
       ...criadores.map((criador) => access(app.publicPath(criador.capa.slice(1)))),
     ])
 

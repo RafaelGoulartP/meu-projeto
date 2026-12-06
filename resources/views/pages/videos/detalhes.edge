@@ -12,7 +12,7 @@
         <div class="overflow-hidden rounded-2xl bg-zinc-900 shadow-sm">
             @if(video.caminhoVideo)
                 <video class="aspect-video w-full" controls playsinline preload="metadata" poster="{{ curso.caminhoCapa || '' }}" aria-label="{{ video.name }}">
-                    <source src="{{ video.caminhoVideo }}">
+                    <source src="/cursos/{{ curso.id }}/videos/{{ video.id }}/stream">
                     Seu navegador não suporta a reprodução de vídeos.
                 </video>
             @else

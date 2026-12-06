@@ -20,6 +20,12 @@ export default defineConfig({
   ],
 
   server: {
+    fs: {
+      deny: [
+        '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
+        '**/storage/**',
+      ],
+    },
     watch: {
       ignored: ['**/storage/**', '**/tmp/**'],
     },

@@ -1,6 +1,8 @@
 # Dependencies and AdonisJS build
 node_modules
 build
+storage/videos/*
+storage/migracao-videos.json*
 tmp/*
 !tmp/.gitkeep
 

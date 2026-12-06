@@ -111,6 +111,10 @@ export default defineConfig({
   */
   metaFiles: [
     {
+      pattern: 'resources/videos/**',
+      reloadServer: false,
+    },
+    {
       pattern: 'resources/views/**/*.edge',
       reloadServer: false,
     },

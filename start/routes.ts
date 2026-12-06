@@ -46,6 +46,7 @@ router
       .get('/cursos/:cursoId/videos/criar', [controllers.Videos, 'criar'])
       .as('videos.criar')
     router.post('/cursos/:cursoId/videos', [controllers.Videos, 'store']).as('videos.salvar')
+    router.get('/cursos/:cursoId/videos/:id/stream', [controllers.Videos, 'stream']).as('videos.stream')
     router
       .get('/cursos/:cursoId/videos/:id', [controllers.Videos, 'detalhar'])
       .as('videos.detalhar')
