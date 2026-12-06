@@ -10,9 +10,12 @@ import CursosController from '#controllers/cursos_controller'
 import Course from '#models/course'
 import User from '#models/user'
 import { criarCursoValidator } from '#validators/curso'
+import mail from '@adonisjs/mail/services/main'
 
 test.group('Criação de cursos', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.each.setup(() => { mail.fake() })
+  group.each.teardown(() => { mail.restore() })
 
   test('salva a capa e vincula o curso ao usuário da sessão, ignorando outro responsável enviado', async ({ assert }) => {
     const usuario = await User.create({

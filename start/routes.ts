@@ -13,7 +13,8 @@ import router from '@adonisjs/core/services/router'
 
 router
   .get('/', ({ auth, response }) => {
-    return response.redirect().toRoute(auth.isAuthenticated ? 'dashboard' : 'session.create')
+    if (!auth.isAuthenticated) return response.redirect().toRoute('session.create')
+    return response.redirect().toRoute(auth.user?.isAdmin ? 'admin.index' : 'dashboard')
   })
   .as('home')
 

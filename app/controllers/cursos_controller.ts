@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { unlink } from 'node:fs/promises'
 import app from '@adonisjs/core/services/app'
 import { criarCursoValidator } from '#validators/curso'
+import { notificarNovoCurso } from '#services/notificar_novo_curso'
+import logger from '@adonisjs/core/services/logger'
 
 export default class CursosController {
   async index({ auth, view }: HttpContext) {
@@ -45,8 +47,9 @@ export default class CursosController {
       overwrite: false,
     })
 
+    let curso: Course
     try {
-      await Course.create({
+      curso = await Course.create({
         name: nome,
         descricao,
         caminhoCapa: `/imagens/cursos/${nomeArquivo}`,
@@ -56,6 +59,14 @@ export default class CursosController {
       // O arquivo não deve permanecer sem um curso se a gravação no banco falhar.
       await unlink(caminhoArquivo).catch(() => {})
       throw erro
+    }
+
+    try {
+      await notificarNovoCurso(usuario, curso)
+    } catch (erro) {
+      // Falhas nas notificações não desfazem o curso nem removem sua capa.
+      logger.error({ err: erro, cursoId: curso.id },
+        'O curso foi criado, mas não foi possível preparar as notificações.')
     }
 
     return response.redirect().toRoute('meusCursos')
