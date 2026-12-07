@@ -168,11 +168,17 @@ export default class CatalogoJoaoSeeder extends BaseSeeder {
   static environment = ['development', 'test']
 
   async run() {
-    const usuario = await User.findByOrFail('email', 'prof@gmail.com')
     await Promise.all([
       access(videoExemplo()),
       ...catalogo.map((curso) => access(app.publicPath(curso.caminhoCapa.slice(1)))),
     ])
+
+    // Cria a conta de demonstração somente se ela ainda não existir.
+    // Ao reexecutar, preserva o nome, a senha e as permissões da conta existente.
+    const usuario = await User.firstOrCreate(
+      { email: 'prof@gmail.com' },
+      { fullName: 'Professor João', password: 'Aprender123!', isAdmin: false }
+    )
 
     for (const dados of catalogo) {
       const curso = await Course.updateOrCreate(
