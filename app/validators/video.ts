@@ -1,4 +1,5 @@
-import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+import vine from '@vinejs/vine'
+import { mensagensEmPortugues } from '#validators/mensagens'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import { fileTypeFromFile } from 'file-type'
 
@@ -24,7 +25,7 @@ export const criarVideoValidator = vine.create({
   video: vine.file({ size: '100mb', extnames: ['mp4', 'webm'] }).use(conteudoDeVideo()),
 })
 
-criarVideoValidator.messagesProvider = new SimpleMessagesProvider({
+criarVideoValidator.messagesProvider = mensagensEmPortugues({
   'nome.required': 'Informe o nome do vídeo.',
   'nome.minLength': 'O nome precisa ter pelo menos 3 caracteres.',
   'nome.maxLength': 'O nome pode ter no máximo 255 caracteres.',

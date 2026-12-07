@@ -5,7 +5,7 @@ import db from '@adonisjs/lucid/services/db'
 import logger from '@adonisjs/core/services/logger'
 import { criarVideoValidator } from '#validators/video'
 import { abrirArquivoVideo, caminhoArquivoVideo, diretorioVideos, excluirArquivoVideo, novoCaminhoVideo, prepararDiretorioVideos } from '#services/arquivos_video'
-import { interpretarIntervalo } from '#services/intervalo_video'
+import { interpretarIntervalo, TAMANHO_MAXIMO_TRECHO_VIDEO } from '#services/intervalo_video'
 import { Readable } from 'node:stream'
 
 export default class VideosController {
@@ -92,7 +92,6 @@ export default class VideosController {
     response.header('Cache-Control', 'private, no-store')
     response.header('Content-Type', video.caminhoVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4')
 
-    // HEAD ignora Range. Sem um validador correspondente, If-Range recebe o arquivo completo.
     const intervalo = request.method() === 'HEAD' || request.header('if-range')
       ? 'ignorar'
       : interpretarIntervalo(request.header('range'), tamanho)
@@ -104,7 +103,10 @@ export default class VideosController {
 
     const parcial = typeof intervalo === 'object'
     const inicio = parcial ? intervalo.inicio : 0
-    const fim = parcial ? intervalo.fim : tamanho - 1
+    // Mesmo um pedido aberto (bytes=N-) recebe apenas um bloco por resposta.
+    const fim = parcial
+      ? Math.min(intervalo.fim, inicio + TAMANHO_MAXIMO_TRECHO_VIDEO - 1)
+      : tamanho - 1
     response.status(parcial ? 206 : 200)
     response.header('Content-Length', parcial ? fim - inicio + 1 : tamanho)
     if (parcial) response.header('Content-Range', `bytes ${inicio}-${fim}/${tamanho}`)
@@ -113,14 +115,13 @@ export default class VideosController {
       return response.stream(Readable.from([]))
     }
 
-    // AdonisJS destrói o stream ao terminar a resposta ou ao desconectar o cliente.
     return response.stream(arquivo.createReadStream({ start: inicio, end: fim, autoClose: true }))
   }
 
   async detalhar({ auth, params, view }: HttpContext) {
     const usuario = auth.getUserOrFail()
     const curso = await Course.acessiveisPara(usuario.id)
-      .select('id', 'name', 'caminho_capa')
+      .select('id', 'name', 'caminho_capa', 'user_id')
       .where('id', params.cursoId)
       .firstOrFail()
 
@@ -129,23 +130,25 @@ export default class VideosController {
       .where('id', params.id)
       .firstOrFail()
 
-    
-    await Video.query().where('id', video.id).increment('views', 1)
-    video.views++
+    const responsavel = curso.userId === usuario.id
+    if (!responsavel) {
+      await Video.query().where('id', video.id).increment('views', 1)
+      video.views++
+    }
 
-    const curtiu = await db
+    const curtiu = responsavel ? null : await db
       .from('video_likes')
       .where('user_id', usuario.id)
       .where('video_id', video.id)
       .first()
 
-    return view.render('pages/videos/detalhes', { curso, video, curtiu: Boolean(curtiu) })
+    return view.render('pages/videos/detalhes', { curso, video, curtiu: Boolean(curtiu), responsavel })
   }
 
   async curtir({ auth, params, response }: HttpContext) {
     const usuario = auth.getUserOrFail()
     const curso = await Course.acessiveisPara(usuario.id)
-      .select('id')
+      .select('id', 'user_id')
       .where('id', params.cursoId)
       .firstOrFail()
 
@@ -154,7 +157,10 @@ export default class VideosController {
       .where('id', params.id)
       .firstOrFail()
 
-   
+    if (curso.userId === usuario.id) {
+      return response.forbidden('Você não pode curtir vídeos do seu próprio curso.')
+    }
+
     await db.transaction(async (trx) => {
       const removidas = await trx
         .from('video_likes')

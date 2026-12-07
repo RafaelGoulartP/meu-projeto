@@ -1,5 +1,8 @@
 export type IntervaloVideo = { inicio: number; fim: number } | 'ignorar' | 'insatisfazivel'
 
+// Limite de cada resposta parcial do player: 1 MiB (1.048.576 bytes).
+export const TAMANHO_MAXIMO_TRECHO_VIDEO = 1024 * 1024
+
 export function interpretarIntervalo(cabecalho: string | undefined, tamanho: number): IntervaloVideo {
   if (!cabecalho) return 'ignorar'
   const partes = /^bytes=(\d*)-(\d*)$/i.exec(cabecalho.trim())

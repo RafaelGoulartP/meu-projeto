@@ -30,7 +30,6 @@ export class ConsumidorAvisosCursos {
 
   private receber = (mensagem: string) => {
     if (this.parando) return
-    // Espera somente em memória: Pub/Sub não oferece persistência nem reentrega.
     this.pendentes = this.pendentes.then(async () => {
       try {
         await processarAvisoCurso(mensagem)

@@ -18,9 +18,15 @@
 
             <label for="email">E-mail</label>
             <input id="email" name="email" type="email" value="{{old('email') || ''}}" required/>
+            @if(flashMessages.has('inputErrorsBag.email'))
+                <p class="login__error" role="alert">{{ flashMessages.get('inputErrorsBag.email')[0] }}</p>
+            @end
 
             <label for="password">Senha</label>
             <input type="password" name="password" id="password" required>
+            @if(flashMessages.has('inputErrorsBag.password'))
+                <p class="login__error" role="alert">{{ flashMessages.get('inputErrorsBag.password')[0] }}</p>
+            @end
 
             <button class="button__confirmar" type="submit">Entrar</button>
 

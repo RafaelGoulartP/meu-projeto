@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="titulo">
+  <title id="titulo">APIs REST com Node.js</title>
+  <rect width="800" height="450" fill="#192820"/>
+  <circle cx="730" cy="90" r="195" fill="#c4d981" opacity="0.08"/>
+  <circle cx="730" cy="90" r="130" fill="none" stroke="#c4d981" stroke-width="2" opacity="0.35"/>
+  <path d="M620 160l-45 40 45 40m90-80 45 40-45 40m-40-95-30 110" fill="none" stroke="#c4d981" stroke-width="8" opacity="0.6"/>
+  <g fill="#c4d981" font-family="sans-serif">
+    <text x="52" y="68" font-size="17" letter-spacing="4">TRILHA DE APRENDIZADO / 09</text>
+    <text x="52" y="300" font-size="46" font-weight="700">APIs REST</text>
+    <text x="54" y="348" font-size="23">5 aulas · Conceitos e prática</text>
+  </g>
+  <path d="M54 387h100" stroke="#c4d981" stroke-width="5"/>
+</svg>

@@ -2,6 +2,21 @@
 
 /* Onde o Tailwind procura as classes que você usa */
 @source '../views';
+
+/* Oculta o conteúdo sem esconder o botão que reabre a lateral. */
+[data-conteudo-menu][hidden],
+[data-menu-lateral][data-recolhido='true'] [data-texto-menu] {
+    display: none;
+}
+[data-menu-lateral][data-recolhido='true'] {
+    padding: 1rem;
+    gap: 0;
+}
+@media (min-width: 48rem) {
+    [data-menu-lateral][data-recolhido='true'] {
+        width: 4.75rem;
+    }
+}
 .barra-progresso {
     @apply appearance-none w-full h-2 rounded-full overflow-hidden bg-slate-200;
 }

@@ -1,4 +1,5 @@
-import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+import vine from '@vinejs/vine'
+import { mensagensEmPortugues } from '#validators/mensagens'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import { fileTypeFromFile } from 'file-type'
 
@@ -24,7 +25,7 @@ export const fotoPerfilValidator = vine.create({
   foto: vine.file({ size: '2mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }).use(conteudoDeImagem()),
 })
 
-fotoPerfilValidator.messagesProvider = new SimpleMessagesProvider({
+fotoPerfilValidator.messagesProvider = mensagensEmPortugues({
   'foto.required': 'Selecione uma foto.',
   'foto.file': 'Selecione um arquivo de imagem.',
   'foto.file.size': 'A foto deve ter no máximo 2 MB.',

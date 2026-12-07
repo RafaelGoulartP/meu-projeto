@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { mensagensEmPortugues } from '#validators/mensagens'
 
 /**
  * Shared rules for email and password.
@@ -24,3 +25,19 @@ export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
 })
+
+const mensagens = mensagensEmPortugues({
+  'email.required': 'Informe seu e-mail.',
+  'email.database.unique': 'Este endereço de e-mail já está cadastrado.',
+  'email.maxLength': 'O e-mail pode ter no máximo 254 caracteres.',
+  'password.required': 'Informe sua senha.',
+  'password.minLength': 'A senha precisa ter pelo menos 8 caracteres.',
+  'password.maxLength': 'A senha pode ter no máximo 32 caracteres.',
+  'passwordConfirmation.required': 'Confirme sua senha.',
+  'passwordConfirmation.minLength': 'A confirmação de senha precisa ter pelo menos 8 caracteres.',
+  'passwordConfirmation.maxLength': 'A confirmação de senha pode ter no máximo 32 caracteres.',
+  'passwordConfirmation.sameAs': 'A confirmação de senha não confere com a senha informada.',
+})
+
+signupValidator.messagesProvider = mensagens
+loginValidator.messagesProvider = mensagens
